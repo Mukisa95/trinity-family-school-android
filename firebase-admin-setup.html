@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Admin SDK Setup - Trinity Family School</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #444;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .step {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .code {
+            background: #2d3748;
+            color: #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: 1px solid #bbdefb;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        li {
+            margin: 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Firebase Admin SDK Setup<br>Modern Notification System</h1>
+
+        <div class="info">
+            <h3>🎯 What This Does</h3>
+            <p>Since Firebase disabled the Legacy API, we'll use the <strong>Firebase Admin SDK</strong> (HTTP v1 API) to send notifications programmatically. This is the modern, recommended approach.</p>
+        </div>
+
+        <h2>📋 Step 1: Get Service Account Key</h2>
+        <div class="step">
+            <h3>In Firebase Console:</h3>
+            <ol>
+                <li><strong>Go to Project Settings</strong> (gear icon ⚙️)</li>
+                <li><strong>Click "Service accounts" tab</strong></li>
+                <li><strong>Click "Generate new private key"</strong> (under Firebase Admin SDK section)</li>
+                <li><strong>Click "Generate key"</strong> in the popup</li>
+                <li><strong>Save the JSON file</strong> that downloads (name it: <code>service-account-key.json</code>)</li>
+            </ol>
+            
+            <div class="warning">
+                <strong>⚠️ Important:</strong> Keep this file secure! It contains private keys for your Firebase project.
+            </div>
+        </div>
+
+        <h2>🚀 Step 2: Modern Notification Sender</h2>
+        <div class="step">
+            <h3>I've created a modern notification tool for you:</h3>
+            <p>The file <code>send-notification-v1.js</code> will be created with the new API approach.</p>
+            
+            <h4>🔧 Setup:</h4>
+            <div class="code">
+npm install firebase-admin
+node send-notification-v1.js "Test Title" "Test message"
+            </div>
+        </div>
+
+        <h2>📱 Step 3: Test Using Firebase Console (Immediate)</h2>
+        <div class="step">
+            <h3>For immediate testing without coding:</h3>
+            <ol>
+                <li><strong>Firebase Console → Messaging</strong> (in sidebar)</li>
+                <li><strong>Click "Create your first campaign"</strong></li>
+                <li><strong>Select "Firebase Notification messages"</strong></li>
+                <li><strong>Fill in:</strong>
+                    <ul>
+                        <li>Title: "Welcome to Trinity Family School!"</li>
+                        <li>Text: "Notifications are working! 🎉"</li>
+                    </ul>
+                </li>
+                <li><strong>Target → Topic → "school_updates"</strong></li>
+                <li><strong>Click "Publish"</strong></li>
+            </ol>
+            
+            <div class="success">
+                <strong>✅ This method works immediately!</strong> No coding required.
+            </div>
+        </div>
+
+        <h2>💻 Step 4: Your Project Info</h2>
+        <div class="step">
+            <div class="code">
+Project ID: trinity-family-school
+Sender ID: 793936237288
+Package Name: com.trinityfamilyschool.app
+Topic: school_updates
+            </div>
+        </div>
+
+        <h2>🎯 Next Steps</h2>
+        <div class="step">
+            <h3>Choose your approach:</h3>
+            
+            <div class="info">
+                <h4>🟢 Easy: Firebase Console (Recommended for now)</h4>
+                <ul>
+                    <li>✅ No coding required</li>
+                    <li>✅ Works immediately</li>
+                    <li>✅ Perfect for school announcements</li>
+                    <li>✅ Can schedule notifications</li>
+                </ul>
+            </div>
+            
+            <div class="warning">
+                <h4>🟡 Advanced: Admin SDK (For automation)</h4>
+                <ul>
+                    <li>🔧 Requires Node.js setup</li>
+                    <li>🔧 Need service account key</li>
+                    <li>✅ Full programmatic control</li>
+                    <li>✅ Can integrate with your website</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="success">
+            <h3>🎉 Ready to Test!</h3>
+            <p><strong>Go to Firebase Console → Messaging</strong> and send your first notification to see if your Trinity Family School app receives it!</p>
+        </div>
+    </div>
+</body>
+</html>

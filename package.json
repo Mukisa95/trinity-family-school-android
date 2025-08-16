@@ -1,0 +1,30 @@
+{
+  "name": "trinity-school-notifications",
+  "version": "1.0.0",
+  "description": "Trinity Family School Push Notification Tools",
+  "main": "send-notification.js",
+  "scripts": {
+    "send": "node send-notification.js",
+    "test-notification": "node send-notification.js --type test",
+    "announcement": "node send-notification.js --type announcement",
+    "fee-reminder": "node send-notification.js --type fees",
+    "event": "node send-notification.js --type event",
+    "emergency": "node send-notification.js --type emergency"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.4.0",
+    "node-fetch": "^2.6.7"
+  },
+  "keywords": [
+    "firebase",
+    "push-notifications",
+    "fcm",
+    "school",
+    "trinity-family-school"
+  ],
+  "author": "Trinity Family School",
+  "license": "MIT",
+  "engines": {
+    "node": ">=12.0.0"
+  }
+}

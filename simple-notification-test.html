@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trinity Family School - Simple Notification Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: 1px solid #bbdefb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .code {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔔 Trinity Family School<br>Simple Notification Test</h1>
+        
+        <div class="info">
+            <h3>📋 To Get Your Server Key:</h3>
+            <ol>
+                <li><strong>In Firebase Console → Project Settings → Cloud Messaging</strong></li>
+                <li><strong>Enable "Cloud Messaging API (Legacy)"</strong> if it's disabled</li>
+                <li><strong>Copy your "Server key"</strong> (starts with AAAA...)</li>
+                <li><strong>If no server key appears, try the steps below</strong></li>
+            </ol>
+        </div>
+
+        <div class="code">
+            <strong>🆔 Your Firebase Info:</strong><br>
+            Project ID: trinity-family-school<br>
+            Sender ID: 793936237288<br>
+            Package Name: com.trinityfamilyschool.app
+        </div>
+
+        <div class="info">
+            <h3>🔧 Alternative: Enable Legacy API</h3>
+            <p><strong>If you don't see a Server Key:</strong></p>
+            <ol>
+                <li>In Firebase Console, go to <strong>Project Settings</strong></li>
+                <li>Click <strong>Cloud Messaging tab</strong></li>
+                <li>Look for <strong>"Cloud Messaging API (Legacy)" - Disabled</strong></li>
+                <li>Click to <strong>Enable</strong> the Legacy API</li>
+                <li>The Server key should then appear</li>
+            </ol>
+        </div>
+
+        <form id="notificationForm">
+            <div class="form-group">
+                <label for="serverKey">🔑 Firebase Server Key *</label>
+                <input type="password" id="serverKey" placeholder="Paste your Firebase Server Key here (AAAA...)" required>
+                <small style="color: #666;">Get this from Firebase Console → Settings → Cloud Messaging</small>
+            </div>
+
+            <div class="form-group">
+                <label for="title">📝 Notification Title</label>
+                <input type="text" id="title" value="🎉 Trinity Family School" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">💬 Notification Message</label>
+                <textarea id="message" required>Welcome! Your Trinity Family School app notifications are working perfectly!</textarea>
+            </div>
+
+            <button type="submit" class="btn" id="sendBtn">
+                🚀 Send Test Notification
+            </button>
+        </form>
+
+        <div id="result" class="result"></div>
+
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+            <h3>💡 What This Does</h3>
+            <p>This sends a notification to <strong>all devices</strong> that have installed the Trinity Family School app and granted notification permission.</p>
+            
+            <div class="code">
+                <strong>Target:</strong> Topic "school_updates" (all app users)<br>
+                <strong>Delivery:</strong> Immediate push notification<br>
+                <strong>Action:</strong> Tapping notification opens your app
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('notificationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const serverKey = document.getElementById('serverKey').value;
+            const title = document.getElementById('title').value;
+            const message = document.getElementById('message').value;
+            const sendBtn = document.getElementById('sendBtn');
+            const result = document.getElementById('result');
+
+            if (!serverKey || !title || !message) {
+                showResult('error', '❌ Please fill in all fields');
+                return;
+            }
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = '⏳ Sending...';
+
+            try {
+                const payload = {
+                    to: '/topics/school_updates',
+                    notification: {
+                        title: title,
+                        body: message,
+                        icon: 'ic_refresh',
+                        sound: 'default'
+                    },
+                    data: {
+                        timestamp: new Date().toISOString(),
+                        sender: 'Trinity Family School Admin'
+                    }
+                };
+
+                const response = await fetch('https://fcm.googleapis.com/fcm/send', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `key=${serverKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const responseData = await response.json();
+
+                if (response.ok && responseData.success >= 1) {
+                    showResult('success', `✅ SUCCESS! Notification sent to ${responseData.success} device(s)!
+                        <br><br>📱 <strong>Check your Android device now!</strong>
+                        <br>🔔 You should see the notification appear
+                        <br>👆 Tap it to open Trinity Family School app`);
+                } else {
+                    let errorMsg = '❌ Failed to send notification';
+                    if (responseData.results && responseData.results[0] && responseData.results[0].error) {
+                        errorMsg += `: ${responseData.results[0].error}`;
+                    }
+                    throw new Error(errorMsg);
+                }
+
+            } catch (error) {
+                console.error('Error sending notification:', error);
+                showResult('error', `❌ ${error.message}
+                    <br><br><strong>Common solutions:</strong>
+                    <ul>
+                        <li>✅ Make sure your Server Key is correct</li>
+                        <li>✅ Enable "Cloud Messaging API (Legacy)" in Firebase Console</li>
+                        <li>✅ Install the Trinity Family School app on an Android device</li>
+                        <li>✅ Grant notification permission in the app</li>
+                    </ul>`);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = '🚀 Send Test Notification';
+            }
+        });
+
+        function showResult(type, message) {
+            const result = document.getElementById('result');
+            result.className = `result ${type}`;
+            result.innerHTML = message;
+            result.style.display = 'block';
+            result.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

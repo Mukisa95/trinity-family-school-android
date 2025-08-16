@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trinity Family School - Notification Tester</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus, textarea:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .info {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border: 1px solid #bbdefb;
+            margin-bottom: 20px;
+        }
+        .quick-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .quick-btn {
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .quick-btn:hover {
+            background: #218838;
+        }
+        .firebase-setup {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .firebase-setup h3 {
+            margin-top: 0;
+            color: #856404;
+        }
+        .code {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Trinity Family School<br>Notification Tester</h1>
+        
+        <div class="firebase-setup">
+            <h3>🔧 Setup Required</h3>
+            <p><strong>Before sending notifications, you need to:</strong></p>
+            <ol>
+                <li>Set up your Firebase project (see FIREBASE_SETUP_GUIDE.md)</li>
+                <li>Get your Server Key from Firebase Console → Project Settings → Cloud Messaging</li>
+                <li>Enter it below to start sending notifications</li>
+            </ol>
+        </div>
+
+        <div class="info">
+            <strong>📋 Instructions:</strong>
+            <ul>
+                <li>Enter your Firebase Server Key (found in Firebase Console)</li>
+                <li>Use topic "school_updates" to send to all app users</li>
+                <li>Or enter a specific device token for individual testing</li>
+            </ul>
+        </div>
+
+        <form id="notificationForm">
+            <div class="form-group">
+                <label for="serverKey">🔑 Firebase Server Key *</label>
+                <input type="password" id="serverKey" placeholder="Your Firebase Server Key" required>
+                <small style="color: #666;">Get this from Firebase Console → Project Settings → Cloud Messaging</small>
+            </div>
+
+            <div class="form-group">
+                <label for="targetType">📡 Send To:</label>
+                <select id="targetType">
+                    <option value="topic">All App Users (Topic: school_updates)</option>
+                    <option value="token">Specific Device (Enter Token)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="tokenGroup" style="display: none;">
+                <label for="deviceToken">📱 Device Token</label>
+                <input type="text" id="deviceToken" placeholder="Device FCM token for individual testing">
+            </div>
+
+            <div class="quick-buttons">
+                <button type="button" class="quick-btn" onclick="setQuickMessage('announcement')">📢 Announcement</button>
+                <button type="button" class="quick-btn" onclick="setQuickMessage('fees')">💰 Fee Reminder</button>
+                <button type="button" class="quick-btn" onclick="setQuickMessage('event')">🎉 School Event</button>
+                <button type="button" class="quick-btn" onclick="setQuickMessage('emergency')">🚨 Emergency Alert</button>
+            </div>
+
+            <div class="form-group">
+                <label for="title">📝 Notification Title *</label>
+                <input type="text" id="title" placeholder="Trinity Family School" required>
+            </div>
+
+            <div class="form-group">
+                <label for="message">💬 Notification Message *</label>
+                <textarea id="message" placeholder="Your notification message here..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn" id="sendBtn">
+                🚀 Send Notification
+            </button>
+        </form>
+
+        <div id="result" class="result"></div>
+
+        <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #eee;">
+            <h3>📊 Test Results</h3>
+            <div class="code">
+                <strong>How to check if notifications work:</strong><br>
+                1. Make sure the Trinity Family School app is installed on a device<br>
+                2. The app should have granted notification permission<br>
+                3. Send a test notification using this form<br>
+                4. Check the device for the notification<br>
+                5. Tap the notification to open the app
+            </div>
+
+            <div class="code" style="margin-top: 15px;">
+                <strong>Troubleshooting:</strong><br>
+                • No notification received? Check if the device has internet connection<br>
+                • App crashes? Ensure google-services.json is properly configured<br>
+                • Permission denied? Grant notification permission in Android settings<br>
+                • Server key invalid? Double-check the key from Firebase Console
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('targetType').addEventListener('change', function() {
+            const tokenGroup = document.getElementById('tokenGroup');
+            if (this.value === 'token') {
+                tokenGroup.style.display = 'block';
+            } else {
+                tokenGroup.style.display = 'none';
+            }
+        });
+
+        function setQuickMessage(type) {
+            const title = document.getElementById('title');
+            const message = document.getElementById('message');
+            
+            switch(type) {
+                case 'announcement':
+                    title.value = '📢 School Announcement';
+                    message.value = 'Important announcement for all students and parents. Please check the school app for more details.';
+                    break;
+                case 'fees':
+                    title.value = '💰 Fee Collection Reminder';
+                    message.value = 'School fees for the current term are now due. Please make your payment by Friday.';
+                    break;
+                case 'event':
+                    title.value = '🎉 Upcoming School Event';
+                    message.value = 'Sports Day celebration this Saturday at 9 AM. All parents and students are invited!';
+                    break;
+                case 'emergency':
+                    title.value = '🚨 Important Notice';
+                    message.value = 'Due to unexpected circumstances, school will be closed today. Classes will resume tomorrow.';
+                    break;
+            }
+        }
+
+        document.getElementById('notificationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const serverKey = document.getElementById('serverKey').value;
+            const targetType = document.getElementById('targetType').value;
+            const deviceToken = document.getElementById('deviceToken').value;
+            const title = document.getElementById('title').value;
+            const message = document.getElementById('message').value;
+            const sendBtn = document.getElementById('sendBtn');
+            const result = document.getElementById('result');
+
+            if (!serverKey || !title || !message) {
+                showResult('error', '❌ Please fill in all required fields');
+                return;
+            }
+
+            sendBtn.disabled = true;
+            sendBtn.textContent = '⏳ Sending...';
+
+            try {
+                let target;
+                if (targetType === 'topic') {
+                    target = '/topics/school_updates';
+                } else {
+                    if (!deviceToken) {
+                        showResult('error', '❌ Please enter a device token for individual testing');
+                        return;
+                    }
+                    target = deviceToken;
+                }
+
+                const payload = {
+                    to: target,
+                    notification: {
+                        title: title,
+                        body: message,
+                        icon: 'ic_refresh',
+                        sound: 'default',
+                        click_action: 'FLUTTER_NOTIFICATION_CLICK'
+                    },
+                    data: {
+                        timestamp: new Date().toISOString(),
+                        sender: 'Trinity Family School Admin'
+                    }
+                };
+
+                const response = await fetch('https://fcm.googleapis.com/fcm/send', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `key=${serverKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const responseData = await response.json();
+
+                if (response.ok && responseData.success >= 1) {
+                    showResult('success', `✅ Notification sent successfully! 
+                        <br><br><strong>Recipients:</strong> ${responseData.success} device(s)
+                        <br><strong>Failed:</strong> ${responseData.failure || 0} device(s)
+                        <br><strong>Message ID:</strong> ${responseData.results?.[0]?.message_id || 'N/A'}
+                        <br><br>📱 Check your device for the notification!`);
+                } else {
+                    throw new Error(responseData.results?.[0]?.error || responseData.error || 'Unknown error');
+                }
+
+            } catch (error) {
+                console.error('Error sending notification:', error);
+                showResult('error', `❌ Failed to send notification: ${error.message}
+                    <br><br><strong>Common fixes:</strong>
+                    <ul>
+                        <li>Check if your Server Key is correct</li>
+                        <li>Ensure the app is installed and has notification permission</li>
+                        <li>Verify the device has internet connection</li>
+                        <li>For topic messages, make sure the app subscribed to 'school_updates'</li>
+                    </ul>`);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = '🚀 Send Notification';
+            }
+        });
+
+        function showResult(type, message) {
+            const result = document.getElementById('result');
+            result.className = `result ${type}`;
+            result.innerHTML = message;
+            result.style.display = 'block';
+            result.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Auto-scroll to top on page load
+        window.onload = function() {
+            window.scrollTo(0, 0);
+        };
+    </script>
+</body>
+</html>
